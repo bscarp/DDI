@@ -17,12 +17,12 @@ library(progressr)
 handlers(global = TRUE)
 handlers("progress")
 
-cen_dir = str_extract(getwd(), "C:\\/Users\\/.+?\\/")
+cen_dir = str_extract(getwd(), "[c,C]:\\/Users\\/.+?\\/")
 
 drive_auth("bradley.carpenter@mrc.ac.za")
 file.remove(paste0(cen_dir, "Downloads/Census/Sampling design table.xlsx"))
 drive_download(
-  file = "https://docs.google.com/spreadsheets/d/16jafMGLTW7XxLK69nNDewkCEfGIZx6K-/edit?usp=sharing&ouid=104552820408951429298&rtpof=true&sd=true",
+  file = "https://docs.google.com/spreadsheets/d/1XGeo5j6oSjAYW8vTjgen9rnjoxQC6kr2/edit?usp=drive_link&ouid=104552820408951429298&rtpof=true&sd=true",
   path = paste0(cen_dir, "Downloads/Census/Sampling design table.xlsx"),
   overwrite = TRUE
 )
@@ -46,7 +46,7 @@ with_progress({
     .options.future = list(packages = c("tidyverse", "haven"))
   ) %dofuture%
     {
-      cen_dir = str_extract(getwd(), "C:\\/Users\\/.+?\\/")
+      cen_dir = str_extract(getwd(), "[c,C]:\\/Users\\/.+?\\/")
       data_loc = paste0(cen_dir, "Downloads/Census/R Datasets/")
       data_loc2 = paste0(cen_dir, "Downloads/Census/Adjusted/")
       file_name = paste0(data_loc, r_name)
@@ -104,6 +104,11 @@ with_progress({
             levels = c(0, 1),
             labels = c("no_u", "unable_n")
           ),
+          disability_nonesome = factor(
+            disability_atleast,
+            levels = c(1, 0),
+            labels = c("al_n", "nonesome_n")
+          ),
           disability_atleast = factor(
             disability_atleast,
             levels = c(0, 1),
@@ -128,6 +133,11 @@ with_progress({
             disability_unable_hh,
             levels = c(0, 1),
             labels = c("no_u", "unable_n")
+          ),
+          disability_nonesome_hh = factor(
+            disability_atleast_hh,
+            levels = c(1, 0),
+            labels = c("al_n", "nonesome_n")
           ),
           disability_atleast_hh = factor(
             disability_atleast_hh,
@@ -189,6 +199,11 @@ with_progress({
             TRUE ~ NA
           )
         )
+            dck = dck %>%
+              mutate(across(
+                any_of(c("admin1", "admin2", "admin3", "admin_alt")),
+                ~ as.character(as_factor(.x))
+              ))  
       dck = dck %>% filter(complete.cases(disability_any))
 
       if ("psu2" %in% names(dck)) {
@@ -199,6 +214,50 @@ with_progress({
           select(-any_of(c("sample_strata"))) %>%
           rename(sample_strata = strata2)
       }
+      if ("informal2" %in% names(dck)) {
+        dck = dck %>%
+          select(-any_of(c("work_informal"))) %>%
+          rename(work_informal = informal2)
+      }
+      if ("work_informal2" %in% names(dck)) {
+        dck = dck %>%
+          select(-any_of(c("work_informal"))) %>%
+          rename(work_informal = work_informal2)
+      }
+      if ("work_managerial2" %in% names(dck)) {
+        dck = dck %>%
+          select(-any_of(c("work_managerial"))) %>%
+          rename(work_managerial = work_managerial2)
+      }
+
+      if ("admin1" %in% names(dck)) {
+        if (n_distinct(dck$admin1) < 2) {
+          dck = dck %>% select(-admin1)
+        } else {
+          dck = dck %>% mutate(admin1 = str_to_title(admin1))
+        }
+      }
+      if ("admin2" %in% names(dck)) {
+        if (n_distinct(dck$admin2) < 2) {
+          dck = dck %>% select(-admin2)
+        } else {
+          dck = dck %>% mutate(admin2 = str_to_title(admin2))
+        }
+      }
+      if ("admin3" %in% names(dck)) {
+        if (n_distinct(dck$admin3) < 2) {
+          dck = dck %>% select(-admin3)
+        } else {
+          dck = dck %>% mutate(admin3 = str_to_title(admin3))
+        }
+      }
+      if ("admin_alt" %in% names(dck)) {
+        if (n_distinct(dck$admin_alt) < 2) {
+          dck = dck %>% select(-admin_alt)
+        } else {
+          dck = dck %>% mutate(admin_alt = str_to_title(admin_alt))
+        }
+      }
 
       grp_a = c("female", "age_group")
       dis_a2 = c(
@@ -206,9 +265,13 @@ with_progress({
         "disability_some",
         "disability_alot",
         "disability_unable",
+        "disability_nonesome",
         "disability_atleast"
       )
       oth_a2 = c("age_sex", "as_weight")
+      cou_a = dck %>%
+        select(any_of(c("admin1", "admin2", "admin3", "admin_alt"))) %>%
+        names()
       psu_a = c(
         "hh_id",
         "ind_weight",
@@ -220,59 +283,24 @@ with_progress({
         "fpc"
       )
       dom_a = dck %>%
-        select(any_of(c(
-          "seeing_any",
-          "hearing_any",
-          "mobile_any",
-          "cognition_any",
-          "selfcare_any",
-          "communicating_any",
-          "seeing_some",
-          "hearing_some",
-          "mobile_some",
-          "cognition_some",
-          "selfcare_some",
-          "communicating_some",
-          "seeing_alot",
-          "hearing_alot",
-          "mobile_alot",
-          "cognition_alot",
-          "selfcare_alot",
-          "communicating_alot",
-          "seeing_unable",
-          "hearing_unable",
-          "mobile_unable",
-          "cognition_unable",
-          "selfcare_unable",
-          "communicating_unable"
-        ))) %>%
+        select(contains(c("seeing","hearing","mobile","cognition","selfcare","communicating")) & !contains("diff") & !contains("own")) %>%
         names()
+
       df_age_sex = dck %>%
         mutate(n = sum(ind_weight, na.rm = TRUE)) %>%
         summarise(n = first(as_weight) * first(n), .by = age_sex) %>%
         arrange(age_sex) %>%
         as.data.frame()
 
-      if (dataset == "Vietnam_IPUMS_2019") {
         dck = dck %>%
           select(
-            all_of(dis_a2),
-            all_of(grp_a),
-            any_of(dom_a),
-            all_of(oth_a2),
-            any_of(psu_a),
-            "admin2"
-          )
-      } else {
-        dck = dck %>%
-          select(
+            all_of(cou_a),
             all_of(dis_a2),
             all_of(grp_a),
             any_of(dom_a),
             all_of(oth_a2),
             any_of(psu_a)
           )
-      }
       dck = dck %>%
         group_by(hh_id) %>%
         mutate(hh_id = cur_group_id()) %>%
@@ -459,7 +487,7 @@ with_progress({
                     NA,
                     survey_mean(as.numeric(.x) - 1, na.rm = T, df = Inf) * 100
                   ),
-                  n = ~ n()
+                  n = ~ sum(!is.na(.x))
                 )
               ),
               .groups = "drop"
