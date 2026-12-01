@@ -100,7 +100,7 @@ source("./Estimate scripts/DDI summary calculations updated weights DHS.R")
 
 if(length(r_list2)>0) {
 library(srvyr)
-options(survey.adjust.domain.lonely = TRUE)
+options(survey.adjust.domain.lonely = FALSE)
 options(survey.lonely.psu = "adjust")
 
 #Run analysis for unprocessed datasets
@@ -605,7 +605,7 @@ with_progress({
       tabs = foreach(admin_grp = c("admin0", cou_a)) %dofuture%
         {
           options(future.globals.maxSize = 1e10)
-          options(survey.adjust.domain.lonely = TRUE)
+          options(survey.adjust.domain.lonely = FALSE)
           options(survey.lonely.psu = "adjust")
           admin = ifelse(
             admin_grp == "admin0",
@@ -630,7 +630,7 @@ with_progress({
             ) %dofuture%
             {
               options(future.globals.maxSize = 1e10)
-              options(survey.adjust.domain.lonely = TRUE)
+              options(survey.adjust.domain.lonely = FALSE)
               options(survey.lonely.psu = "adjust")
               p(sprintf(
                 "%s, Tab1, %s, %s, %s",
@@ -692,7 +692,7 @@ with_progress({
               ) %dofuture%
               {
                 options(future.globals.maxSize = 1e10)
-                options(survey.adjust.domain.lonely = TRUE)
+                options(survey.adjust.domain.lonely = FALSE)
                 options(survey.lonely.psu = "adjust")
                 p(sprintf(
                   "%s, Tab1b, %s, %s, %s",
@@ -766,7 +766,7 @@ with_progress({
           ) %do%
             {
               options(future.globals.maxSize = 1e10)
-              options(survey.adjust.domain.lonely = TRUE)
+              options(survey.adjust.domain.lonely = FALSE)
               options(survey.lonely.psu = "adjust")
               p(sprintf("%s, Tab2, %s, %s", r_name, admin_grp, agg_grp))
               agg = ifelse(agg_grp == "All", agg_grp, as.symbol(agg_grp))
@@ -804,7 +804,7 @@ with_progress({
           ) %do%
             {
               options(future.globals.maxSize = 1e10)
-              options(survey.adjust.domain.lonely = TRUE)
+              options(survey.adjust.domain.lonely = FALSE)
               options(survey.lonely.psu = "adjust")
               p(sprintf("%s, Tab3, %s, %s", r_name, admin_grp, agg_grp))
               agg = ifelse(agg_grp == "All", agg_grp, as.symbol(agg_grp))
@@ -877,7 +877,7 @@ with_progress({
           ) %dofuture%
             {
               options(future.globals.maxSize = 1e10)
-              options(survey.adjust.domain.lonely = TRUE)
+              options(survey.adjust.domain.lonely = FALSE)
               options(survey.lonely.psu = "adjust")
               p(sprintf("%s, Tab5, %s, %s", r_name, admin_grp, dom_grp))
               dom = as.symbol(dom_grp)
@@ -924,7 +924,7 @@ with_progress({
             ) %dofuture%
               {
                 options(future.globals.maxSize = 1e10)
-                options(survey.adjust.domain.lonely = TRUE)
+                options(survey.adjust.domain.lonely = FALSE)
                 options(survey.lonely.psu = "adjust")
                 p(sprintf("%s, Tab5b, %s, %s", r_name, admin_grp, dom_grp))
                 dom = as.symbol(dom_grp)

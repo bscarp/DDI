@@ -518,7 +518,7 @@ with_progress({
       tabs = foreach(admin_grp = c("admin0", cou_a)) %dofuture%
         {
           options(future.globals.maxSize = 1e10)
-          options(survey.adjust.domain.lonely = TRUE)
+          options(survey.adjust.domain.lonely = FALSE)
           options(survey.lonely.psu = "adjust")
           admin = ifelse(
             admin_grp == "admin0",
@@ -543,7 +543,7 @@ with_progress({
             ) %dofuture%
             {
               options(future.globals.maxSize = 1e10)
-              options(survey.adjust.domain.lonely = TRUE)
+              options(survey.adjust.domain.lonely = FALSE)
               options(survey.lonely.psu = "adjust")
               p(sprintf(
                 "%s, Tab1, %s, %s, %s",
@@ -597,7 +597,7 @@ with_progress({
             ) %dofuture%
             {
               options(future.globals.maxSize = 1e10)
-              options(survey.adjust.domain.lonely = TRUE)
+              options(survey.adjust.domain.lonely = FALSE)
               options(survey.lonely.psu = "adjust")
               p(sprintf(
                 "%s, Tab1b, %s, %s, %s",
@@ -652,7 +652,7 @@ with_progress({
               ) %dofuture%
               {
                 options(future.globals.maxSize = 1e10)
-                options(survey.adjust.domain.lonely = TRUE)
+                options(survey.adjust.domain.lonely = FALSE)
                 options(survey.lonely.psu = "adjust")
                 p(sprintf(
                   "%s, Tab1c, %s, %s, %s",
@@ -728,7 +728,7 @@ with_progress({
               ) %dofuture%
               {
                 options(future.globals.maxSize = 1e10)
-                options(survey.adjust.domain.lonely = TRUE)
+                options(survey.adjust.domain.lonely = FALSE)
                 options(survey.lonely.psu = "adjust")
                 p(sprintf(
                   "%s, Tab1d, %s, %s, %s",
@@ -911,7 +911,7 @@ with_progress({
           ) %dofuture%
             {
               options(future.globals.maxSize = 1e10)
-              options(survey.adjust.domain.lonely = TRUE)
+              options(survey.adjust.domain.lonely = FALSE)
               options(survey.lonely.psu = "adjust")
               p(sprintf("%s, Tab5, %s, %s", r_name, admin_grp, dom_grp))
               dom = as.symbol(dom_grp)
@@ -950,7 +950,7 @@ with_progress({
           ) %dofuture%
             {
               options(future.globals.maxSize = 1e10)
-              options(survey.adjust.domain.lonely = TRUE)
+              options(survey.adjust.domain.lonely = FALSE)
               options(survey.lonely.psu = "adjust")
               p(sprintf("%s, Tab5b, %s, %s", r_name, admin_grp, dom_grp))
               dom = as.symbol(dom_grp)
@@ -990,7 +990,7 @@ with_progress({
             ) %dofuture%
               {
                 options(future.globals.maxSize = 1e10)
-                options(survey.adjust.domain.lonely = TRUE)
+                options(survey.adjust.domain.lonely = FALSE)
                 options(survey.lonely.psu = "adjust")
                 p(sprintf("%s, Tab5c, %s, %s", r_name, admin_grp, dom_grp))
                 dom = as.symbol(dom_grp)
@@ -1051,7 +1051,7 @@ with_progress({
             ) %dofuture%
               {
                 options(future.globals.maxSize = 1e10)
-                options(survey.adjust.domain.lonely = TRUE)
+                options(survey.adjust.domain.lonely = FALSE)
                 options(survey.lonely.psu = "adjust")
                 p(sprintf("%s, Tab5d, %s, %s", r_name, admin_grp, dom_grp))
                 dom = as.symbol(dom_grp)
